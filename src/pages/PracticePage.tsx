@@ -17,7 +17,7 @@ function ChoiceButton({
     <button
       onClick={onClick}
       aria-pressed={selected}
-      className={`flex h-12 items-center justify-center gap-2 rounded-xl border px-5 text-sm font-semibold transition-all ${selected ? "border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600" : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"}`}
+      className={`flex h-12 items-center justify-center gap-2 rounded-xl border px-5 text-sm font-semibold transition-all max-desk:h-auto max-desk:min-h-12 max-desk:flex-wrap max-desk:gap-x-1.5 max-desk:gap-y-0 max-desk:px-3 max-desk:py-1.5 max-desk:text-center ${selected ? "border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600" : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"}`}
     >
       {selected && <CheckIcon />}
       {children}
@@ -37,7 +37,7 @@ function ConfigSection({
   children: ReactNode;
 }) {
   return (
-    <section className="grid grid-cols-[220px_1fr] gap-10 border-b border-slate-100 py-8 last:border-0">
+    <section className="grid grid-cols-1 gap-5 border-b border-slate-100 py-6 last:border-0 desk:grid-cols-[220px_1fr] desk:gap-10 desk:py-8">
       <div className="flex gap-4">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-indigo-50 text-sm font-bold text-indigo-700">
           {number}
@@ -72,9 +72,9 @@ export function PracticePage({
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1080px] px-6 pb-20 pt-10">
+    <main className="mx-auto w-full max-w-[1080px] px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10 desk:pb-20">
       <BackButton onClick={onHome} />
-      <div className="mt-7">
+      <div className="mt-5 sm:mt-7">
         <PageTitle
           eyebrow="Modo prática"
           title="Configure sua prática"
@@ -82,27 +82,27 @@ export function PracticePage({
         />
       </div>
 
-      <div className="mt-10 rounded-3xl border border-slate-200 bg-white px-9 shadow-[0_10px_40px_rgba(30,41,59,0.05)]">
+      <div className="mt-8 rounded-3xl border border-slate-200 bg-white px-5 shadow-[0_10px_40px_rgba(30,41,59,0.05)] sm:px-9 desk:mt-10">
         <ConfigSection number="1" title="Tabuadas" description="Escolha uma ou mais opções.">
-          <div className="flex items-center justify-between">
-            <div className="grid grid-cols-10 gap-3" aria-label="Seleção de tabuadas">
+          <div className="flex items-center justify-between max-desk:flex-col max-desk:items-stretch max-desk:gap-4">
+            <div className="grid grid-cols-10 gap-3 max-desk:grid-cols-5 max-desk:gap-2.5 max-sm:gap-2.5" aria-label="Seleção de tabuadas">
               {tables.map((number) => (
                 <button
                   key={number}
                   onClick={() => toggleTable(number)}
                   aria-pressed={selectedTables.includes(number)}
-                  className={`grid h-12 w-12 place-items-center rounded-xl border text-sm font-bold transition-all ${selectedTables.includes(number) ? "border-indigo-600 bg-indigo-600 text-white shadow-sm shadow-indigo-200" : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"}`}
+                  className={`grid h-12 w-12 place-items-center rounded-xl border text-sm font-bold transition-all max-desk:w-full ${selectedTables.includes(number) ? "border-indigo-600 bg-indigo-600 text-white shadow-sm shadow-indigo-200" : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"}`}
                 >
                   {number}
                 </button>
               ))}
             </div>
-            <div className="ml-6 flex gap-3 text-sm font-semibold">
+            <div className="ml-6 flex gap-3 text-sm font-semibold max-desk:ml-0 max-desk:items-center max-desk:gap-1">
               <button
                 onClick={() => {
                   setSelectedTables([...tables]);
                 }}
-                className="text-indigo-600 hover:text-indigo-800"
+                className="text-indigo-600 hover:text-indigo-800 max-desk:min-h-11 max-desk:whitespace-nowrap max-desk:py-2 max-desk:pr-2"
               >
                 Selecionar todas
               </button>
@@ -111,7 +111,7 @@ export function PracticePage({
                 onClick={() => {
                   setSelectedTables([]);
                 }}
-                className="text-slate-500 hover:text-slate-800"
+                className="text-slate-500 hover:text-slate-800 max-desk:min-h-11 max-desk:whitespace-nowrap max-desk:px-2 max-desk:py-2"
               >
                 Limpar seleção
               </button>
@@ -125,7 +125,7 @@ export function PracticePage({
         </ConfigSection>
 
         <ConfigSection number="2" title="Ordem" description="Defina como as questões aparecem.">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
             <ChoiceButton selected={order === "random"} onClick={() => setOrder("random")}>
               Aleatória <span className="font-normal text-slate-500">(padrão)</span>
             </ChoiceButton>
@@ -136,7 +136,7 @@ export function PracticePage({
         </ConfigSection>
 
         <ConfigSection number="3" title="Quantidade" description="Escolha o tamanho da prática.">
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {(
               [
                 ["10", "10 questões"],
@@ -158,7 +158,7 @@ export function PracticePage({
         </ConfigSection>
       </div>
 
-      <div className="mt-8 flex flex-col items-end">
+      <div className="mt-6 flex flex-col items-stretch sm:mt-8 sm:items-end">
         <button
           disabled={selectedTables.length === 0}
           onClick={() =>
@@ -168,12 +168,12 @@ export function PracticePage({
               questionCount,
             })
           }
-          className="min-w-56 rounded-xl bg-indigo-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-all hover:bg-indigo-700 hover:shadow-xl disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
+          className="rounded-xl bg-indigo-600 px-7 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-all hover:bg-indigo-700 hover:shadow-xl sm:min-w-56 sm:py-3.5 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
         >
           Iniciar prática
         </button>
         {selectedTables.length === 0 && (
-          <p className="mt-2 text-sm font-medium text-red-600">Selecione ao menos uma tabuada</p>
+          <p className="mt-2 text-center text-sm font-medium text-red-600 sm:text-right">Selecione ao menos uma tabuada</p>
         )}
       </div>
     </main>

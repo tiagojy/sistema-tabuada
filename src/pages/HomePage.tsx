@@ -25,14 +25,14 @@ function ActionCard({
   return (
     <button
       onClick={onClick}
-      className="group relative flex min-h-64 flex-col rounded-3xl border border-slate-200 bg-white p-8 text-left shadow-[0_10px_40px_rgba(30,41,59,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-[0_18px_50px_rgba(79,70,229,0.12)]"
+      className="group relative flex min-h-52 flex-col rounded-3xl border border-slate-200 bg-white p-6 text-left md:min-h-64 md:p-8 shadow-[0_10px_40px_rgba(30,41,59,0.05)] transition-all duration-200 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-[0_18px_50px_rgba(79,70,229,0.12)]"
     >
       <span
         className={`grid h-14 w-14 place-items-center rounded-2xl transition-colors group-hover:text-white ${styles}`}
       >
         {icon}
       </span>
-      <h2 className="mt-7 text-2xl font-bold tracking-tight text-slate-900">{title}</h2>
+      <h2 className="mt-5 text-2xl font-bold tracking-tight text-slate-900 md:mt-7">{title}</h2>
       <p className="mt-2 max-w-md text-base leading-7 text-slate-500">{description}</p>
       <span className="mt-auto flex w-full items-center justify-between pt-7 text-sm font-bold text-indigo-600">
         {detail}
@@ -46,20 +46,20 @@ function ActionCard({
 
 export function HomePage({ navigate }: { navigate: (page: Page) => void }) {
   return (
-    <main className="mx-auto w-full max-w-[1080px] px-6 pb-20 pt-24">
+    <main className="mx-auto w-full max-w-[1080px] px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-16 desk:pb-20 desk:pt-24">
       <section className="mx-auto max-w-3xl text-center">
-        <span className="inline-flex rounded-full bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700">
+        <span className="inline-flex max-w-full rounded-full bg-indigo-50 px-4 py-2 text-center text-xs font-semibold text-indigo-700 sm:text-sm">
           Matemática simples, aprendizado claro
         </span>
-        <h1 className="mt-7 text-6xl font-bold leading-[1.05] tracking-[-0.055em] text-slate-950">
+        <h1 className="mt-6 text-4xl font-bold leading-[1.08] tracking-[-0.05em] text-slate-950 min-[400px]:text-5xl sm:mt-7 desk:text-6xl desk:leading-[1.05] desk:tracking-[-0.055em]">
           Multiplicar ficou <span className="text-indigo-600">mais fácil.</span>
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-500">
+        <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-500 sm:mt-6 sm:text-lg sm:leading-8">
           Estude as tabuadas de 1 a 10 e pratique com exercícios configurados do seu jeito.
         </p>
       </section>
 
-      <section className="mt-16 grid grid-cols-2 gap-6" aria-label="Escolha como aprender">
+      <section className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 desk:mt-16" aria-label="Escolha como aprender">
         <ActionCard
           icon={<BookIcon />}
           title="Estudar"

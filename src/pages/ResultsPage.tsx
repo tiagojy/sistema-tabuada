@@ -23,19 +23,19 @@ export function ResultsPage({
   const message = PERFORMANCE_MESSAGES[getPerformanceBand(percentage)];
 
   return (
-    <main className="mx-auto w-full max-w-[960px] px-6 pb-20 pt-16">
+    <main className="mx-auto w-full max-w-[960px] px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10 desk:pb-20 desk:pt-16">
       <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_10px_40px_rgba(30,41,59,0.06)]">
-        <div className="bg-indigo-600 px-10 py-11 text-center text-white">
+        <div className="bg-indigo-600 px-5 py-8 text-center text-white sm:px-10 sm:py-11">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-indigo-100">
             Resultado da prática
           </p>
-          <h1 className="mt-3 text-4xl font-bold tracking-tight">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
             {percentage === null ? "Prática finalizada" : "Confira seu desempenho"}
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-indigo-100">{message}</p>
         </div>
 
-        <div className="p-10">
+        <div className="p-5 sm:p-8 desk:p-10">
           {percentage === null ? (
             <div className="rounded-2xl bg-slate-50 py-12 text-center">
               <p className="text-xl font-bold text-slate-700">Nenhuma questão respondida</p>
@@ -44,30 +44,30 @@ export function ResultsPage({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-4 gap-4">
-              <div className="rounded-2xl bg-slate-50 p-6 text-center">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+              <div className="rounded-2xl bg-slate-50 p-4 text-center sm:p-6">
                 <p className="text-3xl font-bold text-slate-900">{result.total}</p>
                 <p className="mt-1 text-sm font-semibold text-slate-500">Respondidas</p>
               </div>
-              <div className="rounded-2xl bg-emerald-50 p-6 text-center">
+              <div className="rounded-2xl bg-emerald-50 p-4 text-center sm:p-6">
                 <p className="text-3xl font-bold text-emerald-700">{result.correct}</p>
                 <p className="mt-1 text-sm font-semibold text-emerald-600">Acertos</p>
               </div>
-              <div className="rounded-2xl bg-red-50 p-6 text-center">
+              <div className="rounded-2xl bg-red-50 p-4 text-center sm:p-6">
                 <p className="text-3xl font-bold text-red-700">{result.errors}</p>
                 <p className="mt-1 text-sm font-semibold text-red-600">Erros</p>
               </div>
-              <div className="rounded-2xl bg-indigo-50 p-6 text-center ring-1 ring-indigo-100">
+              <div className="rounded-2xl bg-indigo-50 p-4 text-center ring-1 ring-indigo-100 sm:p-6">
                 <p className="text-3xl font-bold text-indigo-700">{percentage}%</p>
                 <p className="mt-1 text-sm font-semibold text-indigo-600">Aproveitamento</p>
               </div>
             </div>
           )}
 
-          <div className="mt-9 grid grid-cols-2 gap-3">
+          <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 desk:mt-9">
             <button
               onClick={onRestart}
-              className="col-span-2 rounded-xl bg-indigo-600 px-6 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-colors hover:bg-indigo-700"
+              className="rounded-xl bg-indigo-600 px-6 py-4 sm:col-span-2 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-colors hover:bg-indigo-700"
             >
               Nova prática com a mesma configuração
             </button>
