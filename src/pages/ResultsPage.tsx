@@ -1,5 +1,8 @@
 import { calculatePercentage, getPerformanceBand, type PerformanceBand } from "../domain/scoring";
+import { FirstResultNotice, NewRecordsBanner, UnlockedAchievements } from "../components/ResultsExtras";
+import { UnsavedProgressWarning } from "../components/Notices";
 import type { PracticeResult } from "../domain/types";
+import type { RegisteredSession } from "../state/useAppStore";
 
 const PERFORMANCE_MESSAGES: Record<PerformanceBand, string> = {
   none: "Nenhuma questão respondida",
@@ -13,8 +16,15 @@ export function ResultsPage({
   onRestart,
   onReconfigure,
   onHome,
+  outcome = null,
+  canSave = true,
+  onBackup,
 }: {
   result: PracticeResult;
+  /** O que a sessão registrada mudou (recordes e conquistas); null se não foi registrada. */
+  outcome?: RegisteredSession | null;
+  canSave?: boolean;
+  onBackup?: () => void;
   onRestart: () => void;
   onReconfigure: () => void;
   onHome: () => void;
@@ -63,6 +73,15 @@ export function ResultsPage({
               </div>
             </div>
           )}
+
+          {percentage !== null && !canSave && <UnsavedProgressWarning className="mt-5" />}
+          {outcome && outcome.newRecords.length > 0 && (
+            <div className="mt-5">
+              <NewRecordsBanner records={outcome.newRecords} />
+            </div>
+          )}
+          <UnlockedAchievements items={outcome?.unlocked ?? []} />
+          {outcome?.showFirstResultNotice && onBackup && <FirstResultNotice onBackup={onBackup} />}
 
           <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 desk:mt-9">
             <button

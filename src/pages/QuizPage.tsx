@@ -4,6 +4,10 @@ import { ConfirmDialog } from "../components/ConfirmDialog";
 import { isCorrectAnswer, sanitizeAnswer, validateAnswer } from "../domain/answer";
 import { createQuestions, extendQuestions, getResult } from "../domain/operations";
 import type { PracticeConfig, PracticeResult } from "../domain/types";
+import { emptyTally, recordAnswer, type Tally } from "../domain/v2/tracking";
+
+/** O que a prática devolve ao terminar: o resultado da tela e os contadores completos. */
+export type PracticeFinish = { result: PracticeResult; tally: Tally; startedAt: string };
 
 export function QuizPage({
   config,
@@ -11,7 +15,7 @@ export function QuizPage({
   onRequestExit,
 }: {
   config: PracticeConfig;
-  onComplete: (result: PracticeResult) => void;
+  onComplete: (finish: PracticeFinish) => void;
   onRequestExit: () => void;
 }) {
   const [questions, setQuestions] = useState(() => createQuestions(config));
@@ -19,8 +23,8 @@ export function QuizPage({
   const [answer, setAnswer] = useState("");
   const [answerError, setAnswerError] = useState("");
   const [feedback, setFeedback] = useState<"correct" | "incorrect" | null>(null);
-  const [correct, setCorrect] = useState(0);
-  const [errors, setErrors] = useState(0);
+  const [tally, setTally] = useState<Tally>(emptyTally);
+  const startedAt = useRef(new Date().toISOString());
   const [finishOpen, setFinishOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const actionRef = useRef<HTMLButtonElement>(null);
@@ -28,7 +32,7 @@ export function QuizPage({
   const question = questions[questionIndex];
   const hasLimit = config.questionCount !== "unlimited";
   const limit = hasLimit ? Number(config.questionCount) : null;
-  const answered = correct + errors;
+  const { correct, errors, answered } = tally;
   const isLastQuestion = limit !== null && questionIndex + 1 === limit;
 
   useEffect(() => {
@@ -53,13 +57,12 @@ export function QuizPage({
     const isCorrect = isCorrectAnswer(question, answer);
     setFeedback(isCorrect ? "correct" : "incorrect");
     setAnswerError("");
-    if (isCorrect) setCorrect((current) => current + 1);
-    else setErrors((current) => current + 1);
+    setTally((current) => recordAnswer(current, question.factor, isCorrect));
   };
 
   const nextQuestion = () => {
     if (isLastQuestion) {
-      onComplete({ correct, errors, total: correct + errors });
+      onComplete({ result: { correct, errors, total: answered }, tally, startedAt: startedAt.current });
       return;
     }
 
@@ -74,7 +77,7 @@ export function QuizPage({
 
   const finishPractice = () => {
     setFinishOpen(false);
-    onComplete({ correct, errors, total: answered });
+    onComplete({ result: { correct, errors, total: answered }, tally, startedAt: startedAt.current });
   };
 
   return (

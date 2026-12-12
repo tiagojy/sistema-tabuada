@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { CheckIcon } from "../components/icons";
 import { BackButton, PageTitle } from "../components/Layout";
+import { UnsavedProgressWarning } from "../components/Notices";
 import { TABLE_NUMBERS as tables } from "../domain/operations";
 import type { PracticeConfig, PracticeOrder, QuestionCount } from "../domain/types";
 
@@ -56,10 +57,13 @@ export function PracticePage({
   onHome,
   onStart,
   initialConfig,
+  canSave = true,
 }: {
   onHome: () => void;
   onStart: (config: PracticeConfig) => void;
   initialConfig?: PracticeConfig | null;
+  /** RNF15: avisa antes de começar quando o progresso não pode ser salvo. */
+  canSave?: boolean;
 }) {
   const [selectedTables, setSelectedTables] = useState<number[]>(initialConfig?.tables ?? []);
   const [order, setOrder] = useState<PracticeOrder>(initialConfig?.order ?? "random");
@@ -81,6 +85,8 @@ export function PracticePage({
           description="Personalize os exercícios para estudar exatamente o que precisa."
         />
       </div>
+
+      {!canSave && <UnsavedProgressWarning className="mt-6" />}
 
       <div className="mt-8 rounded-3xl border border-slate-200 bg-white px-5 shadow-[0_10px_40px_rgba(30,41,59,0.05)] sm:px-9 desk:mt-10">
         <ConfigSection number="1" title="Tabuadas" description="Escolha uma ou mais opções.">

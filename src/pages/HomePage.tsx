@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { BookIcon, PencilIcon } from "../components/icons";
+import { Avatar } from "../components/Avatar";
+import { BookIcon, ChallengeIcon, ChartIcon, PencilIcon } from "../components/icons";
+import type { Profile } from "../domain/v2/types";
 import type { Page } from "../types";
 
 function ActionCard({
@@ -15,12 +17,14 @@ function ActionCard({
   description: string;
   detail: string;
   onClick: () => void;
-  accent: "indigo" | "sky";
+  accent: "indigo" | "sky" | "violet";
 }) {
   const styles =
     accent === "indigo"
       ? "bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600"
-      : "bg-sky-50 text-sky-600 group-hover:bg-sky-600";
+      : accent === "sky"
+        ? "bg-sky-50 text-sky-600 group-hover:bg-sky-600"
+        : "bg-violet-50 text-violet-600 group-hover:bg-violet-600";
 
   return (
     <button
@@ -44,9 +48,15 @@ function ActionCard({
   );
 }
 
-export function HomePage({ navigate }: { navigate: (page: Page) => void }) {
+export function HomePage({
+  navigate,
+  profile,
+}: {
+  navigate: (page: Page) => void;
+  profile: Profile | null;
+}) {
   return (
-    <main className="mx-auto w-full max-w-[1080px] px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-16 desk:pb-20 desk:pt-24">
+    <main className="mx-auto w-full max-w-[1180px] px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-16 desk:pb-20 desk:pt-24">
       <section className="mx-auto max-w-3xl text-center">
         <span className="inline-flex max-w-full rounded-full bg-indigo-50 px-4 py-2 text-center text-xs font-semibold text-indigo-700 sm:text-sm">
           Matemática simples, aprendizado claro
@@ -55,11 +65,11 @@ export function HomePage({ navigate }: { navigate: (page: Page) => void }) {
           Multiplicar ficou <span className="text-indigo-600">mais fácil.</span>
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-500 sm:mt-6 sm:text-lg sm:leading-8">
-          Estude as tabuadas de 1 a 10 e pratique com exercícios configurados do seu jeito.
+          Estude as tabuadas de 1 a 10, pratique do seu jeito e supere seus próprios recordes.
         </p>
       </section>
 
-      <section className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 desk:mt-16" aria-label="Escolha como aprender">
+      <section className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5 desk:mt-16 desk:gap-6" aria-label="Escolha como aprender">
         <ActionCard
           icon={<BookIcon />}
           title="Estudar"
@@ -76,7 +86,35 @@ export function HomePage({ navigate }: { navigate: (page: Page) => void }) {
           onClick={() => navigate("practice")}
           accent="sky"
         />
+        <ActionCard
+          icon={<ChallengeIcon />}
+          title="Desafio"
+          description="Teste sua agilidade com questões rápidas contra o relógio e acompanhe seus recordes."
+          detail="Começar desafio"
+          onClick={() => navigate("challenge")}
+          accent="violet"
+        />
       </section>
+
+      {/* RF07: atalho para "Meu progresso" */}
+      <div className="mt-6 flex justify-center">
+        <button
+          onClick={() => navigate("progress")}
+          className="inline-flex min-h-12 items-center gap-3 rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-bold text-slate-700 shadow-sm transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+        >
+          {profile ? (
+            <>
+              <Avatar nickname={profile.nickname} color={profile.color} size="small" />
+              Meu progresso
+            </>
+          ) : (
+            <>
+              <ChartIcon />
+              Meu progresso
+            </>
+          )}
+        </button>
+      </div>
     </main>
   );
 }

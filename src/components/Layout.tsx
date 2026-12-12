@@ -1,3 +1,5 @@
+import type { Profile } from "../domain/v2/types";
+import { Avatar } from "./Avatar";
 import { ArrowLeftIcon } from "./icons";
 
 function Brand({ onClick }: { onClick: () => void }) {
@@ -15,14 +17,38 @@ function Brand({ onClick }: { onClick: () => void }) {
   );
 }
 
-export function Header({ onHome }: { onHome: () => void }) {
+export function Header({
+  onHome,
+  profile,
+  onProgress,
+}: {
+  onHome: () => void;
+  profile?: Profile | null;
+  onProgress?: () => void;
+}) {
   return (
     <header className="border-b border-slate-200/80 bg-white/90">
       <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between gap-3 px-4 sm:h-20 sm:px-6">
         <Brand onClick={onHome} />
-        <span className="hidden rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 min-[420px]:block sm:px-4 sm:py-2 sm:text-sm">
-          Aprenda no seu ritmo
-        </span>
+        {profile && onProgress ? (
+          <button
+            onClick={onProgress}
+            aria-label={`Abrir Meu progresso (${profile.nickname})`}
+            className="flex min-h-11 items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-indigo-50 sm:gap-3 sm:pr-4"
+          >
+            <Avatar nickname={profile.nickname} color={profile.color} size="small" />
+            <span className="hidden text-left sm:block">
+              <span className="block text-xs font-semibold text-slate-500">Meu progresso</span>
+              <span className="block max-w-36 truncate text-sm font-bold text-slate-800">
+                {profile.nickname}
+              </span>
+            </span>
+          </button>
+        ) : (
+          <span className="hidden rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 min-[420px]:block sm:px-4 sm:py-2 sm:text-sm">
+            Aprenda no seu ritmo
+          </span>
+        )}
       </div>
     </header>
   );

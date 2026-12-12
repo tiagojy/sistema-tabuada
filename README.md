@@ -15,9 +15,21 @@ npm run build    # gera a versão de produção na pasta dist
 
 ## Estrutura
 
-- `src/domain/` — regras de negócio em TypeScript puro (geração das questões, correção, pontuação), sem React. Testes em `domain.test.ts`.
-- `src/pages/` — telas (início, estudo, prática, questões, resultados).
-- `src/components/` — peças reutilizáveis (ícones, cabeçalho, caixa de confirmação).
+- `src/domain/` — regras de negócio em TypeScript puro, sem React: geração das questões, correção e pontuação (v1).
+- `src/domain/v2/` — regras da v2: perfil, Desafio com cronômetro, recordes, domínio por tabuada, conquistas, histórico, migrações, backup e armazenamento (`StorageRepository`). Cada parte tem testes automatizados.
+- `src/state/` — `useAppStore`: guarda os dados do app e os salva no navegador a cada alteração.
+- `src/pages/` — telas (início, estudo, prática, questões, resultados, desafio, criar perfil e Meu progresso).
+- `src/components/` — peças reutilizáveis (ícones, cabeçalho, avatar, diálogos, avisos).
+
+## Dados e privacidade (v2)
+
+Tudo fica no navegador, na chave `tabuada:v2` do `localStorage`. Nada é enviado a servidores. A aba **Dados**, em Meu progresso, exporta e importa um backup em JSON.
+
+O acesso ao armazenamento passa pela interface `StorageRepository` (`src/domain/v2/storage.ts`), o que permite trocar o `localStorage` por uma API no futuro.
+
+## Layout responsivo
+
+A interface se adapta a celulares (a partir de 320 px), tablets e computadores. O layout de computador vale a partir de 1100 px (breakpoint `desk`, definido em `src/index.css`); abaixo disso, as telas se reorganizam. Classes `max-desk:` valem só em telas menores.
 
 ## Publicar no GitHub Pages
 
