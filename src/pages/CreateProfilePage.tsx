@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Avatar } from "../components/Avatar";
 import { AlertIcon, CheckIcon } from "../components/icons";
-import { BackButton } from "../components/Layout";
 import { UnsavedProgressWarning } from "../components/Notices";
 import {
   AVATAR_COLORS,
@@ -144,17 +143,14 @@ export function ProfileForm({
 /** RF01: aparece antes de liberar Prática e Desafio quando ainda não há perfil. */
 export function CreateProfilePage({
   onCreate,
-  onBack,
   canSave,
 }: {
   onCreate: (nickname: string, color: AvatarColorId) => void;
-  onBack: () => void;
   canSave: boolean;
 }) {
   return (
     <main className="mx-auto w-full max-w-xl px-4 pb-10 pt-4 sm:px-6 sm:pb-16 sm:pt-8">
-      <BackButton onClick={onBack} />
-      <section className="mt-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_10px_40px_rgba(30,41,59,0.06)] sm:p-9">
+      <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_10px_40px_rgba(30,41,59,0.06)] sm:p-9">
         <div className="text-center">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">Boas-vindas</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">Crie seu perfil</h1>

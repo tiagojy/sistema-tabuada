@@ -18,14 +18,10 @@ import { StudyPage } from "./pages/StudyPage";
 import { useAppStore, type RegisteredSession } from "./state/useAppStore";
 import type { Page } from "./types";
 
-/** Páginas que exigem perfil (RF01): o Estudo continua livre. */
-const NEEDS_PROFILE: Page[] = ["practice", "challenge", "progress"];
-
 export default function App() {
   const { data, status, actions } = useAppStore();
 
   const [page, setPage] = useState<Page>("home");
-  const [afterProfile, setAfterProfile] = useState<Page>("home");
   const [config, setConfig] = useState<PracticeConfig | null>(null);
   const [result, setResult] = useState<PracticeResult | null>(null);
   const [outcome, setOutcome] = useState<RegisteredSession | null>(null);
@@ -43,19 +39,17 @@ export default function App() {
   const notify = useCallback((message: string) => setToast(message), []);
   const closeToast = useCallback(() => setToast(null), []);
 
-  /** RF01: sem perfil, Prática, Desafio e Meu progresso levam a "Criar perfil". */
-  const go = (target: Page) => {
-    if (NEEDS_PROFILE.includes(target) && !data) {
-      setAfterProfile(target);
-      setPage("createProfile");
-      return;
-    }
-    setPage(target);
-  };
+  /**
+   * RF01: sem perfil salvo (primeira abertura, dados apagados ou corrompidos), a tela
+   * "Criar perfil" é a primeira e única tela disponível. Quando o perfil existe, ela some.
+   */
+  const current: Page = data ? page : "createProfile";
+
+  const go = (target: Page) => setPage(target);
 
   /** RF08: sair de uma prática em andamento pede confirmação. */
   const requestNavigate = (target: Page) => {
-    if (page === "quiz") {
+    if (current === "quiz") {
       setExitTarget(target);
       setExitOpen(true);
       return;
@@ -81,7 +75,7 @@ export default function App() {
     setPage("results");
   };
 
-  const hideHeader = page === "challenge" && immersive;
+  const hideHeader = current === "challenge" && immersive;
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900">
@@ -107,19 +101,18 @@ export default function App() {
         />
       )}
 
-      {page === "home" && <HomePage navigate={go} profile={data?.profile ?? null} />}
-      {page === "study" && <StudyPage onHome={() => requestNavigate("home")} />}
-      {page === "createProfile" && (
+      {current === "home" && <HomePage navigate={go} profile={data?.profile ?? null} />}
+      {current === "study" && <StudyPage onHome={() => requestNavigate("home")} />}
+      {current === "createProfile" && (
         <CreateProfilePage
           canSave={status.canSave}
-          onBack={() => setPage("home")}
           onCreate={(nickname: string, color: AvatarColorId) => {
             actions.createProfile(nickname, color);
-            setPage(afterProfile);
+            setPage("home");
           }}
         />
       )}
-      {page === "practice" && (
+      {current === "practice" && (
         <PracticePage
           onHome={() => requestNavigate("home")}
           onStart={startPractice}
@@ -127,10 +120,10 @@ export default function App() {
           canSave={status.canSave}
         />
       )}
-      {page === "quiz" && config && (
+      {current === "quiz" && config && (
         <QuizPage config={config} onRequestExit={() => requestNavigate("home")} onComplete={finishPractice} />
       )}
-      {page === "results" && config && result && (
+      {current === "results" && config && result && (
         <ResultsPage
           result={result}
           outcome={outcome}
@@ -141,7 +134,7 @@ export default function App() {
           onHome={() => setPage("home")}
         />
       )}
-      {page === "challenge" && data && (
+      {current === "challenge" && data && (
         <ChallengePage
           data={data}
           canSave={status.canSave}
@@ -154,7 +147,7 @@ export default function App() {
           onImmersiveChange={setImmersive}
         />
       )}
-      {page === "progress" && data && (
+      {current === "progress" && data && (
         <ProgressPage
           key={progressTab}
           data={data}
@@ -168,7 +161,7 @@ export default function App() {
             setResult(null);
             setOutcome(null);
             setChallengeConfig({ tables: [], duration: DEFAULT_CHALLENGE_DURATION });
-            setPage("home");
+            setPage("home"); // sem dados, a tela "Criar perfil" aparece primeiro (RF46)
           }}
         />
       )}
