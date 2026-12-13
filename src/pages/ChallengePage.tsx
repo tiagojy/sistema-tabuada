@@ -180,6 +180,11 @@ export function ChallengePage({
     };
   }, [phase, finish]);
 
+  // O foco volta ao campo a cada questão, para responder só com o teclado (digitar, Enter, digitar...).
+  useEffect(() => {
+    if (phase === "active" && feedback === null && !exitOpen) inputRef.current?.focus();
+  }, [phase, feedback, exitOpen, run.index]);
+
   // RF20: "Tempo esgotado!" fica cerca de 1 s e depois vêm os resultados.
   useEffect(() => {
     if (phase !== "timesup") return;
@@ -194,7 +199,6 @@ export function ChallengePage({
     setAnswer("");
     setFeedback(null);
     setError("");
-    window.setTimeout(() => inputRef.current?.focus(), 0);
   };
 
   /** RF17–RF19: valida, corrige, mostra o feedback e passa sozinho para a próxima questão. */
@@ -286,10 +290,7 @@ export function ChallengePage({
         description="A pontuação desta sessão será perdida e o desafio não será registrado. O tempo continua correndo enquanto você decide."
         confirmLabel="Sair do desafio"
         cancelLabel="Cancelar"
-        onCancel={() => {
-          setExitOpen(false);
-          window.setTimeout(() => inputRef.current?.focus(), 0);
-        }}
+        onCancel={() => setExitOpen(false)}
         onConfirm={leave}
       />
     </>

@@ -124,7 +124,10 @@ export function ActiveScreen({
             id="challenge-answer"
             ref={inputRef}
             value={answer}
-            disabled={feedback !== null}
+            // readOnly (e não disabled): o campo fica bloqueado durante o feedback sem perder o
+            // foco, então dá para continuar digitando só com o teclado.
+            readOnly={feedback !== null}
+            aria-readonly={feedback !== null}
             type="text"
             inputMode="numeric"
             pattern="[0-9]*"
@@ -132,7 +135,7 @@ export function ActiveScreen({
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "challenge-error" : undefined}
             onChange={(event) => onChange(event.target.value)}
-            className={`h-14 w-44 rounded-2xl border-2 text-center text-3xl font-bold tabular-nums outline-none disabled:opacity-100 sm:h-20 sm:w-52 sm:text-4xl [@media(max-height:520px)]:h-12 ${
+            className={`h-14 w-44 rounded-2xl border-2 text-center text-3xl font-bold tabular-nums outline-none sm:h-20 sm:w-52 sm:text-4xl [@media(max-height:520px)]:h-12 ${
               feedback === "correct"
                 ? "border-emerald-500 bg-emerald-50 text-emerald-800"
                 : feedback === "incorrect"
