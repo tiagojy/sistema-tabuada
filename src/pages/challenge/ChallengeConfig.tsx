@@ -29,7 +29,7 @@ export function ChallengeConfig({
 
   return (
     <main className="mx-auto w-full max-w-[960px] px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-10 desk:pb-20">
-      <BackButton onClick={onHome} />
+      <BackButton onClick={onHome} label="Voltar" />
       <div className="mt-5 sm:mt-7">
         <PageTitle
           eyebrow="Modo desafio"

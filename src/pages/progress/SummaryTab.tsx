@@ -1,8 +1,18 @@
 import { useState } from "react";
 import { Dialog } from "../../components/Dialog";
 import { getAllMastery, getTotals } from "../../domain/v2/mastery";
-import type { AppData, RecordEntry } from "../../domain/v2/types";
-import { describeQuestionCount, formatDateTime, formatPoints, formatTables, modeLabel } from "../../lib/format";
+import type { AppData, RecordEntry, SpeedRecord } from "../../domain/v2/types";
+import { getHardestOperations } from "../../domain/v3/stats";
+import {
+  describeQuestionCount,
+  describeTableSet,
+  formatDateTime,
+  formatDuration,
+  formatFormat,
+  formatPoints,
+  formatTables,
+  modeLabel,
+} from "../../lib/format";
 import { DetailRows } from "./DetailRows";
 
 type Slot = { key: string; label: string; entry: RecordEntry | null; text: (value: number) => string };
@@ -47,8 +57,31 @@ function RecordDetails({ slot, onClose }: { slot: Slot; onClose: () => void }) {
   );
 }
 
+/** v3 (RF18): detalhes lidos da cópia guardada no próprio recorde. */
+function SpeedRecordDetails({ record, onClose }: { record: SpeedRecord; onClose: () => void }) {
+  return (
+    <Dialog title={describeTableSet(record.tables)} onClose={onClose}>
+      <DetailRows
+        rows={[
+          ["Tempo", formatDuration(record.timeMs)],
+          ["Data", formatDateTime(record.date)],
+          ["Tabuadas", formatTables(record.tables)],
+          ["Respondidas", record.answered],
+          ["Acertos", record.correct],
+          ["Erros", record.errors],
+          ["Maior sequência", record.bestStreak],
+        ]}
+      />
+    </Dialog>
+  );
+}
+
 export function SummaryTab({ data }: { data: AppData }) {
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const [openSpeed, setOpenSpeed] = useState<string | null>(null);
+  // RF18: do recorde mais recente para o mais antigo
+  const speedRecords = Object.entries(data.records.speed).sort((a, b) => b[1].date.localeCompare(a[1].date));
+  const hardest = getHardestOperations(data);
   const slots = buildSlots(data);
   const openSlot = slots.find((slot) => slot.key === openKey && slot.entry);
   const totals = getTotals(data);
@@ -80,6 +113,59 @@ export function SummaryTab({ data }: { data: AppData }) {
           )}
         </div>
       </section>
+
+      {speedRecords.length > 0 && (
+        <section aria-label="Recordes de velocidade">
+          <h2 className="text-lg font-bold text-slate-900">Recordes de velocidade</h2>
+          <p className="mt-1 text-sm text-slate-500">Seus melhores tempos, do recorde mais recente para o mais antigo.</p>
+          <div className="mt-4 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 desk:grid-cols-3">
+            {speedRecords.map(([key, record]) => (
+              <button
+                key={key}
+                onClick={() => setOpenSpeed(key)}
+                aria-label={`${describeTableSet(record.tables)}: ${formatDuration(record.timeMs)}. Ver detalhes`}
+                className="group rounded-2xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-indigo-200 hover:bg-indigo-50/30"
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-900">{describeTableSet(record.tables)}</span>
+                  <span className="text-indigo-500 transition-transform group-hover:translate-x-1" aria-hidden="true">
+                    →
+                  </span>
+                </span>
+                <span className="mt-4 block text-2xl font-bold tabular-nums text-indigo-700">
+                  {formatDuration(record.timeMs)}
+                </span>
+                <span className="mt-1 block text-sm font-semibold text-slate-600">
+                  {record.correct} de {record.answered} respostas corretas
+                </span>
+                <span className="mt-3 block text-xs font-medium text-slate-500">{formatDateTime(record.date)}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {hardest.length > 0 && (
+        <section aria-label="Operações mais difíceis">
+          <h2 className="text-lg font-bold text-slate-900">Operações mais difíceis</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Operações com maior taxa de erro, considerando a ordem dos fatores.
+          </p>
+          <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+            {hardest.map((item) => (
+              <li key={item.key} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4">
+                <span className="grid h-11 shrink-0 place-items-center rounded-xl bg-red-50 px-3 font-bold tabular-nums text-red-700">
+                  {item.factor} × {item.multiplier}
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-bold text-slate-800">{item.errorRate}% de erro</span>
+                  <span className="block text-sm text-slate-600">em {item.answered} respostas</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section>
         <h2 className="text-lg font-bold text-slate-900">Totais</h2>
@@ -136,6 +222,9 @@ export function SummaryTab({ data }: { data: AppData }) {
       </section>
 
       {openSlot && <RecordDetails slot={openSlot} onClose={() => setOpenKey(null)} />}
+      {openSpeed && data.records.speed[openSpeed] && (
+        <SpeedRecordDetails record={data.records.speed[openSpeed]} onClose={() => setOpenSpeed(null)} />
+      )}
     </div>
   );
 }

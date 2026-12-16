@@ -1,0 +1,204 @@
+{
+  "app": "tabuada-clara",
+  "exportedAt": "2026-12-12T15:00:00.000Z",
+  "schemaVersion": 2,
+  "lastSavedAt": "2026-12-12T18:00:00.000Z",
+  "profile": {
+    "id": "profile-1",
+    "nickname": "Ana",
+    "color": "indigo",
+    "createdAt": "2026-12-12T10:00:00.000Z"
+  },
+  "sessions": [
+    {
+      "id": "id-6",
+      "startedAt": "2026-12-09T10:00:00.000Z",
+      "mode": "practice",
+      "tables": [
+        7
+      ],
+      "order": "random",
+      "questionCount": "20",
+      "answered": 20,
+      "correct": 19,
+      "errors": 1,
+      "percentage": 95,
+      "bestStreak": 12
+    },
+    {
+      "id": "id-5",
+      "startedAt": "2026-12-08T10:00:00.000Z",
+      "mode": "challenge",
+      "tables": [
+        6,
+        7
+      ],
+      "durationSeconds": 60,
+      "answered": 24,
+      "correct": 22,
+      "errors": 2,
+      "percentage": 92,
+      "score": 22,
+      "bestStreak": 22
+    },
+    {
+      "id": "id-4",
+      "startedAt": "2026-12-04T10:00:00.000Z",
+      "mode": "practice",
+      "tables": [
+        4
+      ],
+      "order": "random",
+      "questionCount": "20",
+      "answered": 22,
+      "correct": 21,
+      "errors": 1,
+      "percentage": 95,
+      "bestStreak": 21
+    },
+    {
+      "id": "id-3",
+      "startedAt": "2026-12-03T10:00:00.000Z",
+      "mode": "practice",
+      "tables": [
+        3
+      ],
+      "order": "random",
+      "questionCount": "20",
+      "answered": 22,
+      "correct": 21,
+      "errors": 1,
+      "percentage": 95,
+      "bestStreak": 21
+    },
+    {
+      "id": "id-2",
+      "startedAt": "2026-12-02T10:00:00.000Z",
+      "mode": "practice",
+      "tables": [
+        2
+      ],
+      "order": "random",
+      "questionCount": "20",
+      "answered": 22,
+      "correct": 21,
+      "errors": 1,
+      "percentage": 95,
+      "bestStreak": 21
+    },
+    {
+      "id": "id-1",
+      "startedAt": "2026-12-01T10:00:00.000Z",
+      "mode": "practice",
+      "tables": [
+        1
+      ],
+      "order": "random",
+      "questionCount": "20",
+      "answered": 22,
+      "correct": 21,
+      "errors": 1,
+      "percentage": 95,
+      "bestStreak": 21
+    }
+  ],
+  "records": {
+    "challenge": {
+      "30": null,
+      "60": {
+        "value": 22,
+        "date": "2026-12-12T18:00:00.000Z",
+        "mode": "challenge",
+        "tables": [
+          6,
+          7
+        ],
+        "answered": 24,
+        "correct": 22,
+        "errors": 2,
+        "percentage": 92,
+        "bestStreak": 22,
+        "durationSeconds": 60
+      },
+      "90": null
+    },
+    "bestStreak": {
+      "value": 22,
+      "date": "2026-12-12T18:00:00.000Z",
+      "mode": "challenge",
+      "tables": [
+        6,
+        7
+      ],
+      "answered": 24,
+      "correct": 22,
+      "errors": 2,
+      "percentage": 92,
+      "bestStreak": 22,
+      "durationSeconds": 60
+    },
+    "bestPracticePercentage": {
+      "value": 95,
+      "date": "2026-12-12T18:00:00.000Z",
+      "mode": "practice",
+      "tables": [
+        1
+      ],
+      "answered": 22,
+      "correct": 21,
+      "errors": 1,
+      "percentage": 95,
+      "bestStreak": 21,
+      "questionCount": "20"
+    }
+  },
+  "tableStats": {
+    "1": {
+      "answered": 22,
+      "correct": 21
+    },
+    "2": {
+      "answered": 22,
+      "correct": 21
+    },
+    "3": {
+      "answered": 22,
+      "correct": 21
+    },
+    "4": {
+      "answered": 22,
+      "correct": 21
+    },
+    "7": {
+      "answered": 44,
+      "correct": 41
+    }
+  },
+  "achievements": {
+    "first-steps": "2026-12-12T18:00:00.000Z",
+    "streak-10": "2026-12-12T18:00:00.000Z",
+    "master-1": "2026-12-12T18:00:00.000Z",
+    "master-2": "2026-12-12T18:00:00.000Z",
+    "master-3": "2026-12-12T18:00:00.000Z",
+    "consistency": "2026-12-12T18:00:00.000Z",
+    "master-4": "2026-12-12T18:00:00.000Z",
+    "lightning": "2026-12-12T18:00:00.000Z",
+    "master-7": "2026-12-12T18:00:00.000Z",
+    "marathon": "2026-12-12T18:00:00.000Z"
+  },
+  "practiceDays": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-08",
+    "2026-12-09"
+  ],
+  "totalSessions": 6,
+  "bests": {
+    "practice20Percentage": 95
+  },
+  "flags": {
+    "firstResultNoticeShown": false
+  }
+}

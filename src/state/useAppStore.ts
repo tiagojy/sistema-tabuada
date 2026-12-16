@@ -9,6 +9,8 @@ export type StorageStatus = {
   canSave: boolean;
   /** RF45: os dados salvos estavam corrompidos; uma cópia foi guardada e o app começou vazio. */
   recoveredFromCorruption: boolean;
+  /** v3 (RF48): a migração dos dados da v2 falhou; os dados antigos continuam guardados e intactos. */
+  migrationFailed: boolean;
 };
 
 export type RegisteredSession = SessionOutcome & {
@@ -22,13 +24,16 @@ function initialState(repository: StorageRepository): State {
   const loaded = repository.load();
   switch (loaded.status) {
     case "loaded":
-      return { data: loaded.data, status: { canSave: true, recoveredFromCorruption: false } };
+      return { data: loaded.data, status: { canSave: true, recoveredFromCorruption: false, migrationFailed: false } };
     case "corrupted":
-      return { data: null, status: { canSave: true, recoveredFromCorruption: true } };
+      return { data: null, status: { canSave: true, recoveredFromCorruption: true, migrationFailed: false } };
     case "unavailable":
-      return { data: null, status: { canSave: false, recoveredFromCorruption: false } };
+      return { data: null, status: { canSave: false, recoveredFromCorruption: false, migrationFailed: false } };
+    case "migration-failed":
+      // nada é gravado por cima dos dados antigos (o repositório fica bloqueado)
+      return { data: null, status: { canSave: false, recoveredFromCorruption: false, migrationFailed: true } };
     default:
-      return { data: null, status: { canSave: true, recoveredFromCorruption: false } };
+      return { data: null, status: { canSave: true, recoveredFromCorruption: false, migrationFailed: false } };
   }
 }
 

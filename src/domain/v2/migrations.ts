@@ -1,12 +1,25 @@
 import { CURRENT_SCHEMA_VERSION } from "./types";
 
-/**
- * RNF03: cada função leva os dados da versão N para a N+1.
- * A v2 é a primeira versão com persistência, então ainda não há migrações reais;
- * a estrutura existe (e é testada) para as próximas mudanças de formato.
- */
+/** RNF03: cada função leva os dados da versão N para a N+1 e é testada. */
 export type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
-export const MIGRATIONS: Record<number, Migration> = {};
+/**
+ * v2 → v3 (RF48), função pura: não toca no armazenamento e não perde dados.
+ * Os dados da v2 ficam intactos (sessões, recordes, domínio, conquistas com a mesma estrutura);
+ * as estatísticas por operação e por dia e os recordes de velocidade começam vazios.
+ */
+export const migrateV2ToV3: Migration = (data) => {
+  const records = (typeof data.records === "object" && data.records !== null ? data.records : {}) as Record<string, unknown>;
+  return {
+    ...data,
+    records: { ...records, speed: {} },
+    operationStats: {},
+    dailyStats: {},
+  };
+};
+
+export const MIGRATIONS: Record<number, Migration> = {
+  2: migrateV2ToV3,
+};
 
 export type MigrationResult =
   | { ok: true; data: Record<string, unknown>; version: number }

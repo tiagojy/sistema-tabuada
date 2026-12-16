@@ -1,4 +1,5 @@
 import { countMastered, getTableMastery, getTotals, MASTERY_MIN_ANSWERS } from "./mastery";
+import { achievementDate } from "../v3/speedster";
 import type { AppData } from "./types";
 
 export type AchievementIconKey =
@@ -166,7 +167,7 @@ export function findNewlyUnlocked(data: AppData): AchievementDefinition[] {
 /** RF34: desbloqueadas primeiro (mais recentes antes), depois as bloqueadas na ordem do catálogo. */
 export function sortAchievementsForDisplay(data: AppData): AchievementDefinition[] {
   const unlocked = ACHIEVEMENTS.filter((item) => item.id in data.achievements).sort((a, b) =>
-    data.achievements[b.id].localeCompare(data.achievements[a.id]),
+    achievementDate(data.achievements[b.id]).localeCompare(achievementDate(data.achievements[a.id])),
   );
   const locked = ACHIEVEMENTS.filter((item) => !(item.id in data.achievements));
   return [...unlocked, ...locked];

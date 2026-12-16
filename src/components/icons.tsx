@@ -121,3 +121,45 @@ export function ChartIcon({ className = "h-5 w-5" }: { className?: string }) {
     </svg>
   );
 }
+
+export function ReviewIcon({ className = "h-6 w-6" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none">
+      <path
+        d="M20 12a8 8 0 1 1-2.6-5.9M20 4v4.5h-4.5"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function StopwatchIcon({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none">
+      <path
+        d="M9 3h6M12 3v3m6.5 1.5-2 2M12 21a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function BoltIcon({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none">
+      <path
+        d="m13.5 2-8 12H12l-1.5 8 8-12H12l1.5-8Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

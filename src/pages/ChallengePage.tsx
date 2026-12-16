@@ -35,6 +35,7 @@ export function ChallengePage({
   config,
   onConfigChange,
   registerSession,
+  onBack,
   onHome,
   onProgress,
   onBackup,
@@ -45,6 +46,8 @@ export function ChallengePage({
   config: ChallengeConfigValue;
   onConfigChange: (value: ChallengeConfigValue) => void;
   registerSession: AppStore["actions"]["registerSession"];
+  /** v3: a configuração volta para a escolha do desafio. */
+  onBack: () => void;
   onHome: () => void;
   onProgress: () => void;
   onBackup: () => void;
@@ -211,7 +214,13 @@ export function ChallengePage({
       return;
     }
     const elapsed = performance.now() - startPerf.current;
-    const result = submitChallengeAnswer(runRef.current, answer, durationRef.current, elapsed);
+    const result = submitChallengeAnswer(
+      runRef.current,
+      answer,
+      durationRef.current,
+      elapsed,
+      new Date().toISOString(),
+    );
     if (result.outcome === "time-over") {
       finish();
       return;
@@ -241,7 +250,7 @@ export function ChallengePage({
         value={config}
         onChange={onConfigChange}
         onStart={start}
-        onHome={onHome}
+        onHome={onBack}
         canSave={canSave}
       />
     );

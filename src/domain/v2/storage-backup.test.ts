@@ -41,7 +41,7 @@ describe("armazenamento local (RNF01, RNF02, RF40, RF41)", () => {
     const data = populated();
     expect(repo.save(data)).toBe(true);
     expect([...store.items.keys()]).toEqual([STORAGE_KEY]);
-    expect(JSON.parse(store.items.get(STORAGE_KEY)!).schemaVersion).toBe(2);
+    expect(JSON.parse(store.items.get(STORAGE_KEY)!).schemaVersion).toBe(3);
     expect(repo.load()).toEqual({ status: "loaded", data });
   });
 
@@ -86,7 +86,7 @@ describe("armazenamento local (RNF01, RNF02, RF40, RF41)", () => {
 
   it("JSON válido, mas com estrutura inválida, também é tratado como corrompido", () => {
     const store = new FakeStore();
-    store.items.set(STORAGE_KEY, JSON.stringify({ schemaVersion: 2, profile: 5 }));
+    store.items.set(STORAGE_KEY, JSON.stringify({ schemaVersion: 3, profile: 5 }));
     const repo = new LocalStorageRepository(() => store);
     expect(repo.load()).toEqual({ status: "corrupted" });
     expect(store.items.has(CORRUPTED_BACKUP_KEY)).toBe(true);
@@ -105,12 +105,12 @@ describe("armazenamento local (RNF01, RNF02, RF40, RF41)", () => {
 
 describe("migrações (RNF03)", () => {
   it("dados da versão atual passam sem mudança", () => {
-    const result = migrateToCurrent({ schemaVersion: 2, a: 1 });
-    expect(result).toEqual({ ok: true, data: { schemaVersion: 2, a: 1 }, version: 2 });
+    const result = migrateToCurrent({ schemaVersion: 3, a: 1 });
+    expect(result).toEqual({ ok: true, data: { schemaVersion: 3, a: 1 }, version: 3 });
   });
 
   it("versão mais nova que a suportada é recusada", () => {
-    expect(migrateToCurrent({ schemaVersion: 3 })).toEqual({ ok: false, reason: "newer-version" });
+    expect(migrateToCurrent({ schemaVersion: 4 })).toEqual({ ok: false, reason: "newer-version" });
   });
 
   it("aplica as migrações em cadeia, uma versão por vez", () => {
@@ -142,7 +142,7 @@ describe("backup (RF42, RF43, RNF05)", () => {
     const { filename, content } = exported();
     expect(filename).toBe("tabuada-backup-2026-12-12.json");
     const parsed = JSON.parse(content);
-    expect(parsed.schemaVersion).toBe(2);
+    expect(parsed.schemaVersion).toBe(3);
     expect(parsed.profile.nickname).toBe("Ana");
     expect(parsed.sessions).toHaveLength(2);
   });
@@ -167,7 +167,7 @@ describe("backup (RF42, RF43, RNF05)", () => {
 
   it("recusa backup de versão mais nova, dizendo para atualizar o app", () => {
     const parsed = JSON.parse(exported().content);
-    parsed.schemaVersion = 3;
+    parsed.schemaVersion = 4;
     const result = parseBackup(JSON.stringify(parsed));
     expect(result).toMatchObject({ ok: false, reason: "newer-version" });
     if (!result.ok) expect(result.message).toMatch(/Atualize/);

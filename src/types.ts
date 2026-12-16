@@ -4,7 +4,12 @@ export type Page =
   | "practice"
   | "quiz"
   | "results"
+  | "challengeChoice"
   | "challenge"
+  | "speed"
+  | "reviewConfig"
+  | "reviewQuiz"
+  | "reviewResults"
   | "progress"
   | "createProfile";
 export type StudyTab = "all" | "specific";

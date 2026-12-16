@@ -1,6 +1,12 @@
 import { migrateToCurrent } from "./migrations";
 import { describeFailure, validateAppData } from "./validation";
-import { CORRUPTED_BACKUP_KEY, CURRENT_SCHEMA_VERSION, STORAGE_KEY, type AppData } from "./types";
+import {
+  CORRUPTED_BACKUP_KEY,
+  CURRENT_SCHEMA_VERSION,
+  PRE_MIGRATION_BACKUP_KEY,
+  STORAGE_KEY,
+  type AppData,
+} from "./types";
 
 /** Parte mínima de `Storage` usada pelo app (facilita testar com um objeto falso). */
 export type KeyValueStore = {
@@ -11,7 +17,13 @@ export type KeyValueStore = {
 
 export type LoadResult =
   | { status: "empty" }
-  | { status: "loaded"; data: AppData }
+  /** `migrated` é true quando os dados salvos eram de uma versão antiga e foram migrados agora. */
+  | { status: "loaded"; data: AppData; migrated?: boolean }
+  /**
+   * v3 (RF48): a migração falhou. Os dados antigos continuam intactos e recuperáveis no
+   * armazenamento, e o app não grava nada por cima enquanto isso (veja `blocked`).
+   */
+  | { status: "migration-failed" }
   /** RF45: o conteúdo bruto foi copiado para uma chave de segurança e o app começa vazio. */
   | { status: "corrupted" }
   /** RF44: o armazenamento do navegador não pode ser usado. */
@@ -41,7 +53,22 @@ export function parseStoredData(raw: string): AppData {
   }
 }
 
+/** Lê o `schemaVersion` de um texto salvo, ou null se não der para saber. */
+function readSchemaVersion(raw: string): number | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
+    const version = (parsed as Record<string, unknown>).schemaVersion;
+    return typeof version === "number" && Number.isInteger(version) ? version : null;
+  } catch {
+    return null;
+  }
+}
+
 export class LocalStorageRepository implements StorageRepository {
+  /** Depois de uma migração que falhou, nada é gravado por cima dos dados antigos. */
+  private blocked = false;
+
   constructor(private readonly getStore: () => KeyValueStore | null) {}
 
   private store(): KeyValueStore | null {
@@ -77,6 +104,12 @@ export class LocalStorageRepository implements StorageRepository {
     }
     if (raw === null) return { status: "empty" };
 
+    // v3 (RNF01): dados de uma versão antiga passam pela migração protegida.
+    const version = readSchemaVersion(raw);
+    if (version !== null && version >= 1 && version < CURRENT_SCHEMA_VERSION) {
+      return this.migrate(store, raw);
+    }
+
     try {
       return { status: "loaded", data: parseStoredData(raw) };
     } catch {
@@ -90,7 +123,57 @@ export class LocalStorageRepository implements StorageRepository {
     }
   }
 
+  /**
+   * RNF01, na ordem: (1) copia o conteúdo bruto antigo; (2) executa a migração (função pura);
+   * (3) valida o resultado; (4) grava; (5) confirma lendo de volta. Se qualquer passo falhar,
+   * os dados antigos continuam no lugar (e, se já tinham sido trocados, são restaurados).
+   */
+  private migrate(store: KeyValueStore, raw: string): LoadResult {
+    const fail = (): LoadResult => {
+      this.blocked = true;
+      return { status: "migration-failed" };
+    };
+
+    // (1) cópia de segurança do conteúdo bruto
+    try {
+      store.setItem(PRE_MIGRATION_BACKUP_KEY, raw);
+    } catch {
+      return fail();
+    }
+
+    let migrated: AppData;
+    try {
+      // (2) migração pura + (3) validação
+      migrated = parseStoredData(raw);
+    } catch {
+      return fail();
+    }
+
+    // (4) gravação
+    try {
+      store.setItem(STORAGE_KEY, JSON.stringify(migrated));
+    } catch {
+      return fail();
+    }
+
+    // (5) confirmação: o que foi gravado precisa ler e validar de novo
+    try {
+      const written = store.getItem(STORAGE_KEY);
+      if (written === null) throw new Error("vazio");
+      parseStoredData(written);
+    } catch {
+      try {
+        store.setItem(STORAGE_KEY, raw); // restaura os dados antigos
+      } catch {
+        /* a cópia de segurança continua guardada */
+      }
+      return fail();
+    }
+    return { status: "loaded", data: migrated, migrated: true };
+  }
+
   save(data: AppData): boolean {
+    if (this.blocked) return false;
     const store = this.store();
     if (!store) return false;
     try {
@@ -102,6 +185,7 @@ export class LocalStorageRepository implements StorageRepository {
   }
 
   clear(): boolean {
+    if (this.blocked) return false;
     const store = this.store();
     if (!store) return false;
     try {

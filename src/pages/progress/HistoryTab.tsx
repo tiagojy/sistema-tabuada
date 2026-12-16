@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Dialog } from "../../components/Dialog";
-import { ChallengeIcon, PencilIcon } from "../../components/icons";
-import type { AppData, Session } from "../../domain/v2/types";
+import { BoltIcon, ChallengeIcon, PencilIcon, ReviewIcon } from "../../components/icons";
+import type { AppData, Session, SessionMode } from "../../domain/v2/types";
 import {
   describeQuestionCount,
   formatDate,
   formatDateTime,
+  formatDuration,
+  formatFormat,
   formatTables,
   formatTime,
   modeLabel,
@@ -14,12 +16,22 @@ import {
 } from "../../lib/format";
 import { DetailRows } from "./DetailRows";
 
-type Filter = "all" | "practice" | "challenge";
+type Filter = "all" | SessionMode;
+/** v3 (RF46): Todos, Prática, Revisão, Desafio por tempo e Velocidade. */
 const FILTERS: [Filter, string][] = [
   ["all", "Todos"],
   ["practice", "Prática"],
-  ["challenge", "Desafio"],
+  ["review", "Revisão"],
+  ["challenge", "Desafio por tempo"],
+  ["speed", "Velocidade"],
 ];
+
+const MODE_STYLE: Record<SessionMode, { box: string; icon: ReactElement }> = {
+  practice: { box: "bg-sky-50 text-sky-700", icon: <PencilIcon /> },
+  review: { box: "bg-indigo-50 text-indigo-700", icon: <ReviewIcon /> },
+  challenge: { box: "bg-violet-50 text-violet-700", icon: <ChallengeIcon /> },
+  speed: { box: "bg-amber-50 text-amber-700", icon: <BoltIcon /> },
+};
 
 function SessionDetails({ session, onClose }: { session: Session; onClose: () => void }) {
   const rows: [string, string | number][] = [
@@ -28,8 +40,13 @@ function SessionDetails({ session, onClose }: { session: Session; onClose: () =>
     ["Tabuadas", formatTables(session.tables)],
   ];
   if (session.mode === "practice") {
+    rows.push(["Formato", formatFormat(session.format)]);
     rows.push(["Ordem", session.order === "sequential" ? "Sequencial" : "Aleatória"]);
     if (session.questionCount) rows.push(["Quantidade", describeQuestionCount(session.questionCount)]);
+  } else if (session.mode === "review") {
+    rows.push(["Formato", formatFormat(session.format)]);
+  } else if (session.mode === "speed") {
+    rows.push(["Tempo total", formatDuration(session.totalMs ?? 0)]);
   } else {
     rows.push(["Duração", `${session.durationSeconds} segundos`]);
   }
@@ -67,17 +84,19 @@ export function HistoryTab({
   return (
     <div>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Filtrar por modo">
+        <div className="max-w-full overflow-x-auto">
+        <div className="flex min-w-max rounded-xl bg-slate-100 p-1" role="group" aria-label="Filtrar por modo">
           {FILTERS.map(([value, label]) => (
             <button
               key={value}
               onClick={() => setFilter(value)}
               aria-pressed={filter === value}
-              className={`min-h-11 flex-1 rounded-lg px-4 py-2 text-sm font-bold sm:flex-none ${filter === value ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600"}`}
+              className={`min-h-11 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-bold ${filter === value ? "bg-white text-indigo-700 shadow-sm" : "text-slate-600"}`}
             >
               {label}
             </button>
           ))}
+        </div>
         </div>
         <button
           onClick={() => setConfirmClear(true)}
@@ -106,10 +125,8 @@ export function HistoryTab({
                 onClick={() => setSelectedId(session.id)}
                 className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left transition-colors hover:border-indigo-200 hover:bg-indigo-50/30 sm:gap-4"
               >
-                <span
-                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${session.mode === "practice" ? "bg-sky-50 text-sky-700" : "bg-violet-50 text-violet-700"}`}
-                >
-                  {session.mode === "practice" ? <PencilIcon /> : <ChallengeIcon />}
+                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${MODE_STYLE[session.mode].box}`}>
+                  {MODE_STYLE[session.mode].icon}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold text-slate-900">{modeLabel(session.mode)}</span>

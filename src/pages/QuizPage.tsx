@@ -1,24 +1,50 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftIcon } from "../components/icons";
 import { ConfirmDialog } from "../components/ConfirmDialog";
-import { isCorrectAnswer, sanitizeAnswer, validateAnswer } from "../domain/answer";
-import { createQuestions, extendQuestions, getResult } from "../domain/operations";
-import type { PracticeConfig, PracticeResult } from "../domain/types";
+import { QuestionText } from "../components/QuestionText";
+import { sanitizeAnswer, validateAnswer } from "../domain/answer";
+import { createQuestions, extendQuestions } from "../domain/operations";
+import type { Operation, PracticeConfig, PracticeResult } from "../domain/types";
 import { emptyTally, recordAnswer, type Tally } from "../domain/v2/tracking";
+import {
+  canHideFirstFactor,
+  describeFullOperation,
+  isCorrectQuestionAnswer,
+  presentOperations,
+  type Question,
+} from "../domain/v3/questions";
 
 /** O que a prática devolve ao terminar: o resultado da tela e os contadores completos. */
-export type PracticeFinish = { result: PracticeResult; tally: Tally; startedAt: string };
+export type PracticeFinish = {
+  result: PracticeResult;
+  tally: Tally;
+  startedAt: string;
+  /** v3 (RF36): operações erradas na sessão, sem repetição, para "Operações para continuar treinando". */
+  missed: Operation[];
+};
 
+/**
+ * Tela de resolução da Prática e da Revisão (a Revisão usa a mesma tela, RF32).
+ * Com `reviewQuestions`, a sessão é uma Revisão de 20 questões já compostas.
+ */
 export function QuizPage({
   config,
+  reviewQuestions,
   onComplete,
   onRequestExit,
 }: {
   config: PracticeConfig;
+  reviewQuestions?: Question[];
   onComplete: (finish: PracticeFinish) => void;
   onRequestExit: () => void;
 }) {
-  const [questions, setQuestions] = useState(() => createQuestions(config));
+  const isReview = reviewQuestions !== undefined;
+  const format = config.format ?? "traditional";
+  const hideFirstAllowed = canHideFirstFactor([], config.tables);
+  const [questions, setQuestions] = useState<Question[]>(() =>
+    reviewQuestions ?? presentOperations(createQuestions(config), format, hideFirstAllowed),
+  );
+  const [missed, setMissed] = useState<Operation[]>([]);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [answerError, setAnswerError] = useState("");
@@ -54,20 +80,36 @@ export function QuizPage({
       return;
     }
 
-    const isCorrect = isCorrectAnswer(question, answer);
+    const isCorrect = isCorrectQuestionAnswer(question, answer);
     setFeedback(isCorrect ? "correct" : "incorrect");
     setAnswerError("");
-    setTally((current) => recordAnswer(current, question.factor, isCorrect));
+    // v3 (RF26/RF28): cada resposta atualiza a operação (A × B), qualquer que seja o formato mostrado
+    setTally((current) =>
+      recordAnswer(current, question.factor, isCorrect, {
+        multiplier: question.multiplier,
+        at: new Date().toISOString(),
+      }),
+    );
+    if (!isCorrect) {
+      setMissed((current) =>
+        current.some((item) => item.factor === question.factor && item.multiplier === question.multiplier)
+          ? current
+          : [...current, { factor: question.factor, multiplier: question.multiplier }],
+      );
+    }
   };
 
   const nextQuestion = () => {
     if (isLastQuestion) {
-      onComplete({ result: { correct, errors, total: answered }, tally, startedAt: startedAt.current });
+      onComplete({ result: { correct, errors, total: answered }, tally, startedAt: startedAt.current, missed });
       return;
     }
 
     if (!hasLimit && questionIndex + 1 >= questions.length) {
-      setQuestions((current) => [...current, ...extendQuestions(current, config)]);
+      setQuestions((current) => [
+        ...current,
+        ...presentOperations(extendQuestions(current, config), format, hideFirstAllowed),
+      ]);
     }
     setQuestionIndex((current) => current + 1);
     setAnswer("");
@@ -77,7 +119,7 @@ export function QuizPage({
 
   const finishPractice = () => {
     setFinishOpen(false);
-    onComplete({ result: { correct, errors, total: answered }, tally, startedAt: startedAt.current });
+    onComplete({ result: { correct, errors, total: answered }, tally, startedAt: startedAt.current, missed });
   };
 
   return (
@@ -88,7 +130,7 @@ export function QuizPage({
           className="inline-flex items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-700 max-desk:min-h-11"
         >
           <ArrowLeftIcon />
-          Sair da prática
+          {isReview ? "Sair da revisão" : "Sair da prática"}
         </button>
         <button
           onClick={() => setFinishOpen(true)}
@@ -102,7 +144,7 @@ export function QuizPage({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">
-              Modo prática
+              {isReview ? "Revisão personalizada" : "Modo prática"}
             </p>
             <p className="mt-1 text-lg font-bold text-slate-900">
               Questão {questionIndex + 1}
@@ -131,7 +173,7 @@ export function QuizPage({
 
         <div className="mx-auto flex min-h-[300px] max-w-2xl flex-col items-center justify-center py-6 sm:min-h-[470px] sm:py-12">
           <p className="text-center text-4xl font-bold tracking-[-0.05em] text-slate-950 tabular-nums min-[400px]:text-5xl sm:text-6xl desk:text-7xl">
-            {question.factor} <span className="text-indigo-500">×</span> {question.multiplier} = ?
+            <QuestionText question={question} />
           </p>
 
           <form
@@ -198,8 +240,7 @@ export function QuizPage({
                   <p className="font-bold">{feedback === "correct" ? "Correto!" : "Incorreto"}</p>
                   {feedback === "incorrect" && (
                     <p className="mt-0.5 text-sm font-medium text-red-700">
-                      {question.factor} × {question.multiplier} ={" "}
-                      {getResult(question)}
+                      {describeFullOperation(question)}
                     </p>
                   )}
                 </div>
@@ -222,9 +263,9 @@ export function QuizPage({
 
       <ConfirmDialog
         open={finishOpen}
-        title="Finalizar prática?"
+        title={isReview ? "Finalizar revisão?" : "Finalizar prática?"}
         description="Você verá o resultado das questões respondidas até agora."
-        confirmLabel="Finalizar prática"
+        confirmLabel={isReview ? "Finalizar revisão" : "Finalizar prática"}
         onCancel={() => setFinishOpen(false)}
         onConfirm={finishPractice}
       />

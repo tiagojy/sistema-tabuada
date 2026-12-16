@@ -54,14 +54,21 @@ export function Header({
   );
 }
 
-export function BackButton({ onClick }: { onClick: () => void }) {
+export function BackButton({
+  onClick,
+  label = "Voltar ao início",
+}: {
+  onClick: () => void;
+  /** v3: "Voltar" quando a tela anterior não é o início (escolha do desafio, Prática). */
+  label?: string;
+}) {
   return (
     <button
       onClick={onClick}
       className="inline-flex items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-slate-600 transition-colors hover:text-indigo-700 max-desk:min-h-11"
     >
       <ArrowLeftIcon />
-      Voltar ao início
+      {label}
     </button>
   );
 }

@@ -68,6 +68,8 @@ export function submitChallengeAnswer(
   answer: string,
   durationSeconds: ChallengeDuration,
   elapsedMs: number,
+  /** v3 (RF02): momento da resposta, para as estatísticas por operação. Sem ele, só os contadores da v2. */
+  nowIso?: string,
 ): SubmitResult {
   if (isTimeOver(durationSeconds, elapsedMs)) return { run, outcome: "time-over" };
   if (validateAnswer(answer) !== null) return { run, outcome: "empty" };
@@ -75,7 +77,15 @@ export function submitChallengeAnswer(
   const operation = currentOperation(run);
   const correct = isCorrectAnswer(operation, answer);
   return {
-    run: { ...run, tally: recordAnswer(run.tally, operation.factor, correct) },
+    run: {
+      ...run,
+      tally: recordAnswer(
+        run.tally,
+        operation.factor,
+        correct,
+        nowIso ? { multiplier: operation.multiplier, at: nowIso } : undefined,
+      ),
+    },
     outcome: correct ? "correct" : "incorrect",
   };
 }

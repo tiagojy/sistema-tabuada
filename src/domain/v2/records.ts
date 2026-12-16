@@ -54,6 +54,7 @@ export function updateRecords(
     challenge: { ...records.challenge },
     bestStreak: records.bestStreak,
     bestPracticePercentage: records.bestPracticePercentage,
+    speed: { ...records.speed },
   };
   const newRecords: NewRecord[] = [];
 
@@ -74,8 +75,11 @@ export function updateRecords(
     newRecords.push({ kind: "bestStreak", entry, previous: records.bestStreak });
   }
 
+  // v3 (RF44): só a Prática no formato tradicional disputa o recorde de aproveitamento
+  // (sessões da v2 não têm formato: eram todas tradicionais).
   if (
     session.mode === "practice" &&
+    (session.format ?? "traditional") === "traditional" &&
     session.answered >= MIN_PRACTICE_ANSWERS_FOR_RECORD &&
     beatsRecord(session.percentage, records.bestPracticePercentage)
   ) {

@@ -16,16 +16,24 @@ npm run build    # gera a versão de produção na pasta dist
 ## Estrutura
 
 - `src/domain/` — regras de negócio em TypeScript puro, sem React: geração das questões, correção e pontuação (v1).
-- `src/domain/v2/` — regras da v2: perfil, Desafio com cronômetro, recordes, domínio por tabuada, conquistas, histórico, migrações, backup e armazenamento (`StorageRepository`). Cada parte tem testes automatizados.
+- `src/domain/v2/` — regras da v2: perfil, Desafio por Tempo, recordes, domínio por tabuada, conquistas, histórico, migrações, backup e armazenamento (`StorageRepository`).
+- `src/domain/v3/` — regras da v3: Velocidade, conquistas Velocista, Revisão personalizada, formato "número que falta", estatísticas por operação e por dia. Os testes ficam ao lado (`*.test.ts`); `fixtures/` tem dados reais da v2 usados nos testes de migração.
 - `src/state/` — `useAppStore`: guarda os dados do app e os salva no navegador a cada alteração.
-- `src/pages/` — telas (início, estudo, prática, questões, resultados, desafio, criar perfil e Meu progresso).
-- `src/components/` — peças reutilizáveis (ícones, cabeçalho, avatar, diálogos, avisos).
+- `src/pages/` — telas (início, estudo, prática, questões, resultados, escolha do desafio, Desafio por Tempo, Velocidade, Revisão, criar perfil e Meu progresso).
+- `src/components/` — peças reutilizáveis (ícones, cabeçalho, avatar, diálogos, avisos, medalhas).
 
 ## Dados e privacidade (v2)
 
 Tudo fica no navegador, na chave `tabuada:v2` do `localStorage`. Nada é enviado a servidores. A aba **Dados**, em Meu progresso, exporta e importa um backup em JSON.
 
+O formato dos dados é a versão 3 (`schemaVersion: 3`). Dados da v2 são migrados automaticamente na primeira abertura, e uma cópia do conteúdo antigo fica em `tabuada:v2:pre-v3-backup`. Se a migração falhar, os dados antigos continuam intactos e o app avisa.
+
 O acesso ao armazenamento passa pela interface `StorageRepository` (`src/domain/v2/storage.ts`), o que permite trocar o `localStorage` por uma API no futuro.
+
+## Ajustes (calibração)
+
+- Faixas Bronze, Prata e Ouro do Velocista: constante `SPEED_BANDS_MS` em `src/domain/v3/speed.ts` (60, 40 e 25 segundos). Alterar as faixas nunca rebaixa níveis já conquistados.
+- Composição da Revisão e mínimo de respostas para liberá-la: constantes em `src/domain/v3/review.ts` (20 questões = 12 + 8; mínimo de 30 respostas).
 
 ## Layout responsivo
 

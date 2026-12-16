@@ -1,30 +1,12 @@
 import { useState, type ReactNode } from "react";
-import { CheckIcon } from "../components/icons";
+import { ChoiceButton } from "../components/ChoiceButton";
+import { FormatChoices } from "../components/FormatChoices";
+import { ReviewIcon } from "../components/icons";
 import { BackButton, PageTitle } from "../components/Layout";
 import { UnsavedProgressWarning } from "../components/Notices";
 import { TABLE_NUMBERS as tables } from "../domain/operations";
-import type { PracticeConfig, PracticeOrder, QuestionCount } from "../domain/types";
-
-function ChoiceButton({
-  selected,
-  children,
-  onClick,
-}: {
-  selected: boolean;
-  children: ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      aria-pressed={selected}
-      className={`flex h-12 items-center justify-center gap-2 rounded-xl border px-5 text-sm font-semibold transition-all max-desk:h-auto max-desk:min-h-12 max-desk:flex-wrap max-desk:gap-x-1.5 max-desk:gap-y-0 max-desk:px-3 max-desk:py-1.5 max-desk:text-center ${selected ? "border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600" : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"}`}
-    >
-      {selected && <CheckIcon />}
-      {children}
-    </button>
-  );
-}
+import type { PracticeConfig, PracticeOrder, QuestionCount, QuestionFormat } from "../domain/types";
+import type { ReviewAvailability } from "../domain/v3/review";
 
 function ConfigSection({
   number,
@@ -58,16 +40,25 @@ export function PracticePage({
   onStart,
   initialConfig,
   canSave = true,
+  review,
+  suggestion = null,
+  onReview,
 }: {
   onHome: () => void;
   onStart: (config: PracticeConfig) => void;
   initialConfig?: PracticeConfig | null;
   /** RNF15: avisa antes de começar quando o progresso não pode ser salvo. */
   canSave?: boolean;
+  /** v3 (RF32/RF33): se a Revisão personalizada está liberada, ou a mensagem do motivo. */
+  review?: ReviewAvailability;
+  /** v3 (RF38): as duas tabuadas de menor domínio, quando há dados suficientes. */
+  suggestion?: [number, number] | null;
+  onReview?: () => void;
 }) {
   const [selectedTables, setSelectedTables] = useState<number[]>(initialConfig?.tables ?? []);
   const [order, setOrder] = useState<PracticeOrder>(initialConfig?.order ?? "random");
   const [questionCount, setQuestionCount] = useState<QuestionCount>(initialConfig?.questionCount ?? "10");
+  const [format, setFormat] = useState<QuestionFormat>(initialConfig?.format ?? "traditional");
 
   const toggleTable = (number: number) => {
     setSelectedTables((current) =>
@@ -87,6 +78,61 @@ export function PracticePage({
       </div>
 
       {!canSave && <UnsavedProgressWarning className="mt-6" />}
+
+      {review && onReview && (
+        <section className="mt-8 desk:mt-10" aria-label="Revisão personalizada">
+          {review.available ? (
+            <button
+              onClick={onReview}
+              className="group flex w-full items-center gap-4 rounded-3xl border border-indigo-200 bg-gradient-to-r from-indigo-600 to-violet-600 p-5 text-left text-white shadow-lg shadow-indigo-100 transition-transform hover:-translate-y-0.5 sm:p-6"
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15">
+                <ReviewIcon />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg font-bold">Revisão personalizada</span>
+                <span className="mt-1 block text-sm text-indigo-100">
+                  Treine as operações em que você mais precisa de reforço.
+                </span>
+              </span>
+              <span className="text-xl transition-transform group-hover:translate-x-1" aria-hidden="true">
+                →
+              </span>
+            </button>
+          ) : (
+            <div
+              aria-disabled="true"
+              className="flex w-full items-center gap-4 rounded-3xl border border-slate-200 bg-slate-100 p-5 text-left text-slate-500 sm:p-6"
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-200 text-slate-500">
+                <ReviewIcon />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg font-bold text-slate-600">Revisão personalizada</span>
+                <span className="mt-1 block text-sm font-semibold">Revisão indisponível</span>
+                <span className="mt-0.5 block text-sm">{review.message}</span>
+              </span>
+            </div>
+          )}
+        </section>
+      )}
+
+      {suggestion && (
+        <section className="mt-5 flex flex-col gap-4 rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-bold text-amber-900">
+              Sugestão: reforçar as tabuadas {suggestion[0]} e {suggestion[1]}
+            </p>
+            <p className="mt-1 text-sm text-amber-800">Baseada nas suas respostas.</p>
+          </div>
+          <button
+            onClick={() => setSelectedTables([...suggestion])}
+            className="shrink-0 rounded-xl bg-white px-5 py-3 text-sm font-bold text-amber-900 shadow-sm ring-1 ring-amber-200 hover:bg-amber-100"
+          >
+            Praticar estas
+          </button>
+        </section>
+      )}
 
       <div className="mt-8 rounded-3xl border border-slate-200 bg-white px-5 shadow-[0_10px_40px_rgba(30,41,59,0.05)] sm:px-9 desk:mt-10">
         <ConfigSection number="1" title="Tabuadas" description="Escolha uma ou mais opções.">
@@ -130,7 +176,11 @@ export function PracticePage({
           </p>
         </ConfigSection>
 
-        <ConfigSection number="2" title="Ordem" description="Defina como as questões aparecem.">
+        <ConfigSection number="2" title="Formato das questões" description="Escolha como os números serão apresentados.">
+          <FormatChoices value={format} onChange={setFormat} />
+        </ConfigSection>
+
+        <ConfigSection number="3" title="Ordem" description="Defina como as questões aparecem.">
           <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">
             <ChoiceButton selected={order === "random"} onClick={() => setOrder("random")}>
               Aleatória <span className="font-normal text-slate-500">(padrão)</span>
@@ -141,7 +191,7 @@ export function PracticePage({
           </div>
         </ConfigSection>
 
-        <ConfigSection number="3" title="Quantidade" description="Escolha o tamanho da prática.">
+        <ConfigSection number="4" title="Quantidade" description="Escolha o tamanho da prática.">
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {(
               [
@@ -172,6 +222,7 @@ export function PracticePage({
               tables: [...selectedTables].sort((a, b) => a - b),
               order,
               questionCount,
+              format,
             })
           }
           className="rounded-xl bg-indigo-600 px-7 py-4 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition-all hover:bg-indigo-700 hover:shadow-xl sm:min-w-56 sm:py-3.5 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
